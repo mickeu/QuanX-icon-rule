@@ -1,0 +1,27 @@
+name: appicon
+on:
+  workflow_dispatch:
+    inputs:
+      set:
+        description: "ios-appicon 下的图标集目录名"
+        default: "douyu"
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: actool
+        run: |
+          set -e
+          SET="${{ github.event.inputs.set }}"
+          mkdir -p out
+          xcrun actool "ios-appicon/$SET/Assets.xcassets" \
+            --compile out --platform iphoneos --minimum-deployment-target 17.0 \
+            --app-icon AppIcon --target-device iphone --target-device ipad \
+            --output-partial-info-plist out/partial.plist
+          ls -l out
+          xcrun assetutil --info out/Assets.car | head -40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appicon-${{ github.event.inputs.set }}
+          path: out/
